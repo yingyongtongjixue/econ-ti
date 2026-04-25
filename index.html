@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EconTI 经济学人格测试</title>
+  <style>
+    :root{
+      --bg1:#0f172a;
+      --bg2:#111827;
+      --card:#111827cc;
+      --card2:#0b1220cc;
+      --line:#243041;
+      --text:#e5eefc;
+      --muted:#9fb0c7;
+      --accent:#7cdbff;
+      --accent2:#8b5cf6;
+      --good:#4ade80;
+      --warn:#f59e0b;
+      --bad:#fb7185;
+      --shadow: 0 18px 60px rgba(0,0,0,.35);
+      --radius: 20px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+                   "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(124,219,255,.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(139,92,246,.16), transparent 28%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+    }
+
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 16px 60px;
+    }
+
+    .hero{
+      text-align:center;
+      padding: 24px 18px 10px;
+    }
+    .hero h1{
+      margin:0;
+      font-size: clamp(32px, 4vw, 52px);
+      letter-spacing: .5px;
+    }
+    .hero p{
+      max-width: 760px;
+      margin: 14px auto 0;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      justify-content:center;
+      margin-top: 18px;
+    }
+    .chip{
+      padding:8px 12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      border-radius: 999px;
+      color: var(--text);
+      font-size: 13px;
+      backdrop-filter: blur(8px);
+    }
+
+    .panel{
+      background: linear-gradient(180deg, rgba(17,24,39,.9), rgba(11,18,32,.88));
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      margin-top: 22px;
+    }
+
+    .panel-head{
+      padding: 18px 20px 8px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .panel-head h2{
+      margin:0 0 6px;
+      font-size: 22px;
+    }
+    .panel-head p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.7;
+    }
+
+    .progress-wrap{
+      padding: 16px 20px 0;
+    }
+    .progress-bar{
+      width:100%;
+      height: 10px;
+      background: rgba(255,255,255,.07);
+      border-radius: 999px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.06);
+    }
+    .progress-fill{
+      width:0%;
+      height:100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 999px;
+      transition: width .25s ease;
+    }
+    .progress-text{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    #questions{
+      padding: 14px 16px 8px;
+    }
+
+    .q-card{
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: 18px;
+      background: rgba(255,255,255,.03);
+      margin: 12px 4px;
+      padding: 16px;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .q-card:hover{
+      transform: translateY(-1px);
+      border-color: rgba(124,219,255,.25);
+      background: rgba(255,255,255,.045);
+    }
+    .q-top{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      margin-bottom: 14px;
+    }
+    .q-no{
+      flex:0 0 auto;
+      width:38px;
+      height:38px;
+      border-radius: 12px;
+      display:grid;
+      place-items:center;
+      background: linear-gradient(135deg, rgba(124,219,255,.18), rgba(139,92,246,.18));
+      border:1px solid rgba(255,255,255,.08);
+      color: #dff7ff;
+      font-weight:700;
+    }
+    .q-title{
+      margin:0;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+    .q-sub{
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .choices{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .choice-btn{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 14px 14px;
+      text-align:left;
+      cursor:pointer;
+      transition: all .2s ease;
+      min-height: 64px;
+      line-height: 1.55;
+      font-size: 15px;
+    }
+    .choice-btn:hover{
+      border-color: rgba(124,219,255,.36);
+      background: rgba(124,219,255,.08);
+    }
+    .choice-btn.selected{
+      border-color: rgba(124,219,255,.7);
+      background: linear-gradient(135deg, rgba(124,219,255,.18), rgba(139,92,246,.14));
+      box-shadow: 0 0 0 1px rgba(124,219,255,.18) inset;
+    }
+    .choice-key{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      margin-right: 8px;
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      font-weight:700;
+      font-size: 13px;
+    }
+
+    .actions{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      padding: 12px 20px 20px;
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+    .btn{
+      appearance:none;
+      border:none;
+      border-radius: 14px;
+      padding: 13px 18px;
+      cursor:pointer;
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform .18s ease, opacity .18s ease, background .18s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); }
+    .btn-primary{
+      color:#08111d;
+      background: linear-gradient(90deg, #7cdbff, #8b5cf6);
+    }
+    .btn-secondary{
+      color: var(--text);
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+    }
+
+    #result{
+      display:none;
+      padding: 18px 20px 22px;
+    }
+
+    .result-top{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom: 16px;
+    }
+    .result-title h3{
+      margin:0;
+      font-size: 28px;
+    }
+    .result-title .type{
+      margin-top:8px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(124,219,255,.12);
+      border: 1px solid rgba(124,219,255,.22);
+      color: #d9f8ff;
+      font-weight: 700;
+    }
+    .result-title .nick{
+      display:block;
+      margin-top: 8px;
+      color: var(--muted);
+      line-height:1.7;
+    }
+
+    .result-grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 16px;
+    }
+
+    .box{
+      background: rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .box h4{
+      margin:0 0 10px;
+      font-size: 18px;
+    }
+    .box p, .box li{
+      color: var(--text);
+      line-height:1.8;
+    }
+    .muted{ color:var(--muted); }
+
+    .tags{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top: 10px;
+    }
+    .tag{
+      padding:7px 10px;
+      border-radius:999px;
+      font-size: 13px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      color: #eaf2ff;
+    }
+
+    .list{
+      margin: 0;
+      padding-left: 18px;
+    }
+    .list li{
+      margin: 8px 0;
+    }
+
+    .axis-card{
+      margin-top: 16px;
+    }
+    .axis-line{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      margin-bottom: 10px;
+    }
+    .axis-name{
+      font-weight:700;
+    }
+    .axis-badge{
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      font-size: 13px;
+    }
+    .axis-desc{
+      color: var(--muted);
+      margin:0;
+      line-height: 1.75;
+    }
+
+    .footer-note{
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+      margin-top: 12px;
+    }
+
+    .hidden{ display:none !important; }
+
+    @media (max-width: 760px){
+      .choices{ grid-template-columns: 1fr; }
+      .result-grid{ grid-template-columns: 1fr; }
+      .q-title{ font-size: 16px; }
+      .hero h1{ font-size: 30px; }
+      .panel-head h2{ font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>EconTI 经济学人格测试</h1>
+      <p>
+        你更像哪种经济学思维？你更相信市场还是干预？更重效率还是公平？
+        更相信理性人，还是更关注行为偏差？更看重长期增长，还是短期稳定？
+        做完下面 12 题，看看你的经济学人格属于哪一型。
+      </p>
+      <div class="chips">
+        <span class="chip">M / G：市场派 / 干预派</span>
+        <span class="chip">E / F：效率派 / 公平派</span>
+        <span class="chip">R / B：理性派 / 行为派</span>
+        <span class="chip">L / S：长期派 / 短期派</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>开始测试</h2>
+        <p>每题选择更符合你的那一项。没有标准答案，只看你的经济学直觉。</p>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-text">
+          <span id="progressLeft">已完成 0 / 12 题</span>
+          <span>建议按直觉作答</span>
+        </div>
+      </div>
+
+      <div id="questions"></div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="submitBtn">查看结果</button>
+        <button class="btn btn-secondary" id="resetBtn">重新测试</button>
+      </div>
+
+      <div id="result"></div>
+    </section>
+  </div>
+
+  <script>
+    const questions = [
+      // M / G
+      {
+        dim: "market",
+        text: "房租上涨过快时，你更倾向于：",
+        a: "增加供给、放松限制、让市场机制自行调节",
+        b: "直接租金管制或发放补贴"
+      },
+      {
+        dim: "market",
+        text: "一个行业竞争不足时，你更倾向于：",
+        a: "引入竞争，减少审批和壁垒",
+        b: "加强监管，防止垄断定价"
+      },
+      {
+        dim: "market",
+        text: "经济衰退发生时，你更相信：",
+        a: "市场会逐步自我修复",
+        b: "政府应积极刺激需求"
+      },
+
+      // E / F
+      {
+        dim: "efficiency",
+        text: "一项政策如果能提高整体效率，但会让一部分人受损，你更倾向于：",
+        a: "只要总福利提升，就应推进",
+        b: "需要补偿受损者，甚至放缓推进"
+      },
+      {
+        dim: "efficiency",
+        text: "税收制度设计时，你更看重：",
+        a: "激励效率和经济活力",
+        b: "收入再分配和社会公平"
+      },
+      {
+        dim: "efficiency",
+        text: "面对教育、医疗、住房等问题，你更赞同：",
+        a: "优先提高资源配置效率",
+        b: "优先保障弱势群体的可及性"
+      },
+
+      // R / B
+      {
+        dim: "rational",
+        text: "你更认可的经济学前提是：",
+        a: "人们总体上是理性的，能做出优化选择",
+        b: "人们经常受偏见、情绪和惯性影响"
+      },
+      {
+        dim: "rational",
+        text: "解释消费行为时，你更倾向于：",
+        a: "价格、预算约束、边际效用",
+        b: "冲动、从众、默认选项和心理账户"
+      },
+      {
+        dim: "rational",
+        text: "设计公共政策时，你更喜欢：",
+        a: "用明确规则和激励机制让人做理性选择",
+        b: "通过“助推”改变人的真实行为"
+      },
+
+      // L / S
+      {
+        dim: "horizon",
+        text: "评价一项经济政策时，你更看重：",
+        a: "十年后的增长和结构改善",
+        b: "今年到明年的就业和稳定"
+      },
+      {
+        dim: "horizon",
+        text: "对财政赤字和债务，你更倾向于：",
+        a: "如果能支持长期投资，可以接受",
+        b: "更担心短期财政压力和风险"
+      },
+      {
+        dim: "horizon",
+        text: "你更喜欢的经济分析方式是：",
+        a: "长周期数据、结构模型、趋势判断",
+        b: "高频数据、实时监测、短期波动"
+      }
+    ];
+
+    const dimMeta = [
+      {
+        key: "market",
+        A: "M",
+        B: "G",
+        name: "市场 / 干预",
+        Aname: "市场派",
+        Bname: "干预派",
+        Atext: "你更相信价格、竞争与自发秩序能协调大多数资源配置。",
+        Btext: "你更愿意通过政策、监管或公共供给来纠正市场失灵。"
+      },
+      {
+        key: "efficiency",
+        A: "E",
+        B: "F",
+        name: "效率 / 公平",
+        Aname: "效率派",
+        Bname: "公平派",
+        Atext: "你更重视总福利、激励结构和资源配置效率。",
+        Btext: "你更重视分配正义、弱势群体保障和结果公平。"
+      },
+      {
+        key: "rational",
+        A: "R",
+        B: "B",
+        name: "理性 / 行为",
+        Aname: "理性派",
+        Bname: "行为派",
+        Atext: "你更相信理性人假设、模型预测和可解释的逻辑。",
+        Btext: "你更关注有限理性、心理偏差和现实中的行为扭曲。"
+      },
+      {
+        key: "horizon",
+        A: "L",
+        B: "S",
+        name: "长期 / 短期",
+        Aname: "长期派",
+        Bname: "短期派",
+        Atext: "你更看重增长、资本积累和长期激励。",
+        Btext: "你更看重周期稳定、就业表现和即时效果。"
+      }
+    ];
+
+    const nicknames = {
+      MERL: "自由市场蓝图派",
+      MERS: "周期交易观察派",
+      MEBL: "行为市场设计派",
+      MEBS: "灵活定价派",
+      MFRL: "渐进改革派",
+      MFRS: "现实稳控派",
+      MFBL: "福利设计派",
+      MFBS: "民生响应派",
+      GERL: "宏观规划派",
+      GERS: "逆周期技术派",
+      GEBL: "制度助推派",
+      GEBS: "政策工具派",
+      GFRL: "社会保障派",
+      GFRS: "公共稳定派",
+      GFBL: "福利调节派",
+      GFBS: "民生干预派"
+    };
+
+    const state = Array(questions.length).fill(null);
+
+    const qRoot = document.getElementById("questions");
+    const progressFill = document.getElementById("progressFill");
+    const progressLeft = document.getElementById("progressLeft");
+    const resultEl = document.getElementById("result");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function renderQuestions(){
+      qRoot.innerHTML = questions.map((q, i) => `
+        <div class="q-card" data-index="${i}">
+          <div class="q-top">
+            <div class="q-no">${i + 1}</div>
+            <div>
+              <h3 class="q-title">${q.text}</h3>
+              <div class="q-sub">选择更接近你的一项</div>
+            </div>
+          </div>
+          <div class="choices">
+            <button class="choice-btn" type="button" data-choice="A">
+              <span class="choice-key">A</span>${q.a}
+            </button>
+            <button class="choice-btn" type="button" data-choice="B">
+              <span class="choice-key">B</span>${q.b}
+            </button>
+          </div>
+        </div>
+      `).join("");
+
+      qRoot.querySelectorAll(".q-card").forEach((card) => {
+        const idx = Number(card.dataset.index);
+        const buttons = card.querySelectorAll(".choice-btn");
+
+        function syncSelected(){
+          buttons.forEach(btn => {
+            btn.classList.toggle("selected", state[idx] === btn.dataset.choice);
+          });
+        }
+
+        buttons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state[idx] = btn.dataset.choice;
+            syncSelected();
+            updateProgress();
+            resultEl.style.display = "none";
+            resultEl.innerHTML = "";
+          });
+        });
+
+        syncSelected();
+      });
+
+      updateProgress();
+    }
+
+    function updateProgress(){
+      const answered = state.filter(Boolean).length;
+      const pct = (answered / questions.length) * 100;
+      progressFill.style.width = pct + "%";
+      progressLeft.textContent = `已完成 ${answered} / ${questions.length} 题`;
+    }
+
+    function computeType(){
+      return dimMeta.map(dim => {
+        const idxs = questions
+          .map((q, i) => q.dim === dim.key ? i : -1)
+          .filter(i => i >= 0);
+
+        let aCount = 0, bCount = 0;
+        idxs.forEach(i => {
+          if (state[i] === "A") aCount++;
+          if (state[i] === "B") bCount++;
+        });
+
+        return aCount >= bCount ? dim.A : dim.B;
+      }).join("");
+    }
+
+    function letterLabel(letter){
+      const map = {
+        M: "市场派", G: "干预派",
+        E: "效率派", F: "公平派",
+        R: "理性派", B: "行为派",
+        L: "长期派", S: "短期派"
+      };
+      return map[letter] || letter;
+    }
+
+    function buildResult(type){
+      const nick = nicknames[type] || "经济学混合型";
+      const letters = type.split("");
+
+      const axisList = dimMeta.map((dim, i) => {
+        const choice = letters[i];
+        const isA = choice === dim.A;
+        const chosenName = isA ? dim.Aname : dim.Bname;
+        const chosenText = isA ? dim.Atext : dim.Btext;
+        return `
+          <div class="axis-card">
+            <div class="axis-line">
+              <span class="axis-name">${dim.name}</span>
+              <span class="axis-badge">${choice} · ${chosenName}</span>
+            </div>
+            <p class="axis-desc">${chosenText}</p>
+          </div>
+        `;
+      }).join("");
+
+      const tags = letters.map(letter => `<span class="tag">${letter} · ${letterLabel(letter)}</span>`).join("");
+
+      const strengths = [];
+      const blindSpots = [];
+
+      if (letters[0] === "M") {
+        strengths.push("你通常善于识别激励、竞争与价格信号。");
+        blindSpots.push("你可能会低估政策执行中的现实摩擦。");
+      } else {
+        strengths.push("你通常善于发现市场失灵与制度边界。");
+        blindSpots.push("你可能会高估政策工具的可控性与精确性。");
+      }
+
+      if (letters[1] === "E") {
+        strengths.push("你对资源配置效率和激励兼容很敏感。");
+        blindSpots.push("你可能会把“总福利增加”看得过重。");
+      } else {
+        strengths.push("你对分配、补偿和社会保障问题非常敏感。");
+        blindSpots.push("你可能会忽略效率损失对长期增长的影响。");
+      }
+
+      if (letters[2] === "R") {
+        strengths.push("你擅长用模型、规则和逻辑梳理问题。");
+        blindSpots.push("你可能会低估人类行为的非理性和路径依赖。");
+      } else {
+        strengths.push("你对现实中的偏差、助推和制度细节很敏锐。");
+        blindSpots.push("你可能会更依赖经验判断而不是简洁模型。");
+      }
+
+      if (letters[3] === "L") {
+        strengths.push("你更擅长做长期主义分析和结构判断。");
+        blindSpots.push("你可能对短期波动的政治与社会压力不够敏感。");
+      } else {
+        strengths.push("你对短期波动、政策时点和现实压力很敏锐。");
+        blindSpots.push("你可能更容易被即时效果牵引，而忽略长期代价。");
+      }
+
+      const fitFields = generateFitFields(type);
+
+      return `
+        <div class="result-top">
+          <div class="result-title">
+            <h3>你的经济学人格：${type}</h3>
+            <div class="type">人格标签：${nick}</div>
+            <span class="nick">
+              你倾向于用 ${letters.map(letterLabel).join(" · ")} 的方式看待经济问题。
+            </span>
+            <div class="tags">${tags}</div>
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <div class="box">
+            <h4>四维解读</h4>
+            ${axisList}
+          </div>
+
+          <div class="box">
+            <h4>你的画像</h4>
+            <p>
+              你更可能把经济问题理解为：<br />
+              <strong>${axisSentence(type)}</strong>
+            </p>
+            <p class="muted">
+              如果用一句话概括：你会优先判断“机制是否成立、激励是否合理、政策是否可持续”。
+            </p>
+            <h4 style="margin-top:18px;">适合关注的领域</h4>
+            <p>${fitFields}</p>
+          </div>
+        </div>
+
+        <div class="result-grid" style="margin-top:16px;">
+          <div class="box">
+            <h4>优势</h4>
+            <ul class="list">
+              ${strengths.map(s => `<li>${s}</li>`).join("")}
+            </ul>
+          </div>
+          <div class="box">
+            <h4>可能的盲点</h4>
+            <ul class="list">
+              ${blindSpots.map(s => `<li>${s}</li>`).join("")}
+            </ul>
+          </div>
+        </div>
+
+        <div class="box" style="margin-top:16px;">
+          <h4>一句话总结</h4>
+          <p>
+            你是一个更倾向于从
+            <strong>${letters[0] === "M" ? "市场机制" : "政策纠偏"}</strong>、
+            <strong>${letters[1] === "E" ? "效率激励" : "社会公平"}</strong>、
+            <strong>${letters[2] === "R" ? "理性模型" : "行为现实"}</strong>、
+            <strong>${letters[3] === "L" ? "长期增长" : "短期稳定"}</strong>
+            来理解经济世界的人。
+          </p>
+        </div>
+
+        <div class="footer-note">
+          说明：这个测试是娱乐与自我观察用途，不代表专业测量工具。<br/>
+          如果你愿意，我还可以继续帮你把它改成更像原网站的“逐题翻页版”、或者加上动画/分享卡片/暗色主题优化。
+        </div>
+      `;
+    }
+
+    function axisSentence(type){
+      const letters = type.split("");
+      const pieces = [
+        letters[0] === "M" ? "市场会在大多数时候提供更好的配置" : "市场需要被持续纠偏和约束",
+        letters[1] === "E" ? "效率与激励是政策设计的核心" : "公平与补偿是政策正当性的核心",
+        letters[2] === "R" ? "模型应尽量简洁、可解释、可预测" : "真实行为偏差必须被认真纳入分析",
+        letters[3] === "L" ? "长期增长比短期波动更重要" : "短期稳定和即时效果不能被忽视"
+      ];
+      return pieces.join("；") + "。";
+    }
+
+    function generateFitFields(type){
+      const letters = type.split("");
+      const items = [];
+
+      if (letters[0] === "M") items.push("产业经济学、竞争政策、金融市场分析");
+      else items.push("公共政策、监管设计、宏观调控");
+
+      if (letters[1] === "E") items.push("成本效益分析、财政政策、机制设计");
+      else items.push("社会福利政策、公共服务、收入分配");
+
+      if (letters[2] === "R") items.push("理论建模、计量经济学、实验经济学");
+      else items.push("行为经济学、政策助推、实验政策评估");
+
+      if (letters[3] === "L") items.push("增长理论、发展经济学、长期投资研究");
+      else items.push("宏观稳定、就业分析、通胀与周期研究");
+
+      return items.join("、");
+    }
+
+    function showResult(){
+      if (state.some(v => !v)){
+        alert("请先完成全部 12 题再查看结果。");
+        return;
+      }
+      const type = computeType();
+      resultEl.innerHTML = buildResult(type);
+      resultEl.style.display = "block";
+      resultEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetAll(){
+      for (let i = 0; i < state.length; i++) state[i] = null;
+      renderQuestions();
+      resultEl.style.display = "none";
+      resultEl.innerHTML = "";
+      progressFill.style.width = "0%";
+      progressLeft.textContent = `已完成 0 / ${questions.length} 题`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    submitBtn.addEventListener("click", showResult);
+    resetBtn.addEventListener("click", resetAll);
+
+    renderQuestions();
+  </script>
+</body>
+</html>
